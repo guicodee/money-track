@@ -8,13 +8,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        default: 'bg-primary text-primary-foreground hover:bg-accent-hover',
         outline: 'border border-input bg-transparent text-ink-soft hover:border-line-strong hover:text-ink',
         ghost: 'text-ink-soft hover:bg-surface hover:text-ink',
       },
       size: {
         default: 'h-10 px-4 text-sm',
         sm: 'h-9 px-3.5 text-[13px]',
+        lg: 'h-14 px-6 text-base font-semibold',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },
