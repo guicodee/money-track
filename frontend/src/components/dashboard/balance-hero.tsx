@@ -1,23 +1,23 @@
-import { formatBRL, splitBRL } from '@/lib/format'
 import type { ReactNode } from 'react'
+import { formatBRL, splitBRL } from '@/lib/format'
 
 interface Props {
   total: number
-  accountCount: number
+  accountName: string
   periodResult: number
   periodLabel: string
   children?: ReactNode
 }
 
-export function BalanceHero({ total, accountCount, periodResult, periodLabel, children }: Props) {
+export function BalanceHero({ total, accountName, periodResult, periodLabel, children }: Props) {
   const [main, cents] = splitBRL(total)
   const positive = periodResult >= 0
 
   return (
     <div className="flex flex-1 basis-[380px] flex-col justify-between gap-8">
       <div>
-        <div className="eyebrow">Saldo acumulado · {accountCount} contas</div>
-        <div className="mt-5 text-[clamp(56px,7vw,92px)] font-medium leading-none tracking-[-0.045em]">
+        <div className="eyebrow">Saldo atual · {accountName}</div>
+        <div className="mt-5 text-[68px] font-medium leading-none">
           {main}
           <span className="text-faint">{cents}</span>
         </div>

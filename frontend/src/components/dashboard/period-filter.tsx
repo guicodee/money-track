@@ -33,9 +33,6 @@ export function PeriodFilter({ value, onChange, caption }: Props) {
           </Button>
         )
       })}
-      <span className="mono-label inline-flex h-9 items-center border border-input px-3.5 text-[13px] text-ink-soft">
-        {caption}
-      </span>
     </div>
   )
 }

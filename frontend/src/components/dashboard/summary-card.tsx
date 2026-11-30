@@ -20,11 +20,11 @@ function SummaryCard({ label, value, icon: Icon, tone }: CardProps) {
     <div className={`flex flex-1 basis-60 flex-col gap-5 border bg-surface px-7 py-6 ${t.border}`}>
       <div className="flex items-center justify-between">
         <span className="mono-label text-xs text-subtle">{label}</span>
-        <span className={`flex size-11 items-center justify-center border ${t.iconBox}`}>
+        <span className={`flex size-8 items-center justify-center border ${t.iconBox}`}>
           <Icon className="size-5" aria-hidden />
         </span>
       </div>
-      <div className={`text-[44px] font-medium tracking-[-0.03em] ${t.value}`}>{formatBRLWhole(value)}</div>
+      <div className={`text-[36px] font-medium tracking-[-0.03em] ${t.value}`}>{formatBRLWhole(value)}</div>
     </div>
   )
 }

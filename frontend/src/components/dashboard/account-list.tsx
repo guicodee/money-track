@@ -8,7 +8,7 @@ export function AccountList({ accounts }: { accounts: Account[] }) {
     <ul className="border-t border-line">
       {accounts.map((a) => {
         const pct = total > 0 ? (a.balance / total) * 100 : 0
-        return (
+        return (  
           <li key={a.id} className="flex items-center gap-4 border-b border-line py-3.5">
             <span className="size-[9px]" style={{ background: a.color }} aria-hidden />
             <span className="w-24 text-base">{a.name}</span>

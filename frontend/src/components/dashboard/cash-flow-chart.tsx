@@ -15,7 +15,7 @@ export function CashflowChart({ data }: { data: MonthlyCashflow[] }) {
         </span>
       </div>
 
-      <div className="mt-5 flex h-80 gap-3">
+      <div className="mt-5 flex h-60 gap-3">
         {data.map((d) => (
           <div key={d.month} className="flex flex-1 flex-col" role="img" aria-label={`${d.month}: entrou ${d.income}, saiu ${d.expense}`}>
             <div className="flex h-1/2 items-end justify-center border-b border-line-strong">
