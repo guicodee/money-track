@@ -120,7 +120,7 @@ export function LoginForm() {
 
       <p className="mt-8 text-sm text-subtle">
         Ainda não tem conta?{' '}
-        <a href="/cadastro" className="text-accent underline-offset-4 hover:underline">
+        <a href="/register" className="text-accent underline-offset-4 hover:underline">
           Criar conta
         </a>
       </p>

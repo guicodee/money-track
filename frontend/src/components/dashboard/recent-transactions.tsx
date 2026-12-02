@@ -7,6 +7,7 @@ import { getTransactionsFn } from '@/server/dashboard'
 import type { TransactionsPage } from '@/types/dashboard'
 import { SectionHeading } from './section-heading'
 import { TransactionRow } from './transaction-row'
+import { useServerFn } from '@tanstack/react-start'
 
 const INITIAL = 10
 const STEP = 5
@@ -18,11 +19,16 @@ export function RecentTransactions({ initial }: { initial: TransactionsPage }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
 
+  const getTransactions = useServerFn(getTransactionsFn)
+
   const { totalPages, total } = initial
   const remaining = total - visible
   const days = groupByDay(items.slice(0, visible))
 
   async function showMore() {
+    const next = await getTransactions({ data: { page: page + 1 } })
+    if (!next) return
+
     const target = visible + STEP
     if (target <= items.length || page >= totalPages) {
       setVisible(target)
