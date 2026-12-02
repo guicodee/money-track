@@ -1,9 +1,9 @@
 export type Period = 'week' | '30d' | 'month' | 'year'
+export type OperationType = 'EXPENSE' | 'INCOME' | 'TRANSFER'
 
 export interface Account {
   id: string
   name: string
-  color: string
   balance: number
 }
 
@@ -24,21 +24,32 @@ export interface Transaction {
   id: string
   title: string
   category: string
-  /** positivo = receita, negativo = despesa */
   amount: number
+  type: OperationType
+  date: string
+  pending: boolean
 }
 
 export interface TransactionDay {
+  date: string
   day: string
   label: string
+  week: string
+  total: number
   items: Transaction[]
 }
 
+export interface TransactionsPage {
+  items: Transaction[]
+  page: number
+  totalPages: number
+  total: number
+}
+
 export interface DashboardData {
-  accounts: Account[]
+  account: Account
   cashflow: MonthlyCashflow[]
   categories: CategoryExpense[]
   income: number
   expense: number
-  recent: TransactionDay[]
 }
