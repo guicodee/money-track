@@ -1,15 +1,10 @@
 import type { Period } from '@/types/dashboard'
+import { shift } from './transactions'
 
 const TZ = 'America/Sao_Paulo'
 
 export function todayISO(now = new Date()) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(now)
-}
-
-function shift(iso: string, days: number) {
-  const d = new Date(`${iso}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
 }
 
 export function periodRange(period: Period) {

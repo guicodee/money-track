@@ -1,25 +1,29 @@
 import { todayISO } from '@/lib/period'
 import type { Transaction, TransactionDay } from '@/types/dashboard'
 
-const fmt = (iso: string, options: Intl.DateTimeFormatOptions) =>
+const formatDate = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...options })
     .format(new Date(`${iso}T00:00:00Z`))
     .replace(/\./g, '')
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-function shift(iso: string, days: number) {
-  const d = new Date(`${iso}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
+export function shift(iso: string, days: number) {
+  const date = new Date(`${iso}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  
+  return date.toISOString().slice(0, 10)
 }
 
 function dayLabel(date: string) {
   const today = todayISO()
-  const weekday = cap(fmt(date, { weekday: 'short' }))
-  const month = fmt(date, { month: 'short' })
+  const weekday = cap(formatDate(date, { weekday: 'short' }))
+  const month = formatDate(date, { month: 'short' })
+  
   if (date === today) return `Hoje · ${weekday} ${month}`
+
   if (date === shift(today, -1)) return `Ontem · ${weekday} ${month}`
+  
   return `${weekday} · ${month}`
 }
 
@@ -27,11 +31,12 @@ function weekLabel(date: string) {
   const dow = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7
   const start = shift(date, -dow)
   const end = shift(start, 6)
-  const d = (iso: string) => fmt(iso, { day: '2-digit' })
-  const m = (iso: string) => fmt(iso, { month: 'short' })
-  return m(start) === m(end)
-    ? `${d(start)} – ${d(end)} ${m(end)}`
-    : `${d(start)} ${m(start)} – ${d(end)} ${m(end)}`
+  const day = (iso: string) => formatDate(iso, { day: '2-digit' })
+  const month = (iso: string) => formatDate(iso, { month: 'short' })
+
+  return month(start) === month(end)
+    ? `${day(start)} – ${day(end)} ${month(end)}`
+    : `${day(start)} ${month(start)} – ${day(end)} ${month(end)}`
 }
 
 export function groupByDay(items: Transaction[]): TransactionDay[] {
@@ -45,6 +50,7 @@ export function groupByDay(items: Transaction[]): TransactionDay[] {
     if (last && last.date === t.date) {
       last.items.push(t)
       last.total += contribution
+
     } else {
       days.push({
         date: t.date,

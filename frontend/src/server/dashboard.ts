@@ -1,20 +1,21 @@
-import { createServerFn } from '@tanstack/react-start'
+import { api } from '#/lib/api/server'
+import type { AccountDto, PaginatedTransactionsDto } from '@/lib/api-types'
 import { buildDashboard, toTransaction } from '@/lib/mappers'
 import { periodRange, sixMonthsStart } from '@/lib/period'
 import type { Period, TransactionsPage } from '@/types/dashboard'
-import { api } from '#/lib/api/server'
-import type { AccountDto, PaginatedTransactionsDto } from '@/lib/api-types'
+import { createServerFn } from '@tanstack/react-start'
 import { requireAccessToken } from './session'
 
 const MAX_PAGES = 50
 
 async function fetchAllTransactions(token: string, from: string, to: string) {
-  const url = (page: number) => `/transactions?startDate=${from}&endDate=${to}&page=${page}`
-  const first = await api<PaginatedTransactionsDto>(url(1), { token })
+  const apiUrl = (page: number) => `/transactions?startDate=${from}&endDate=${to}&page=${page}`
+  const first = await api<PaginatedTransactionsDto>(apiUrl(1), { token })
   const extra = Math.max(Math.min(first.totalPages, MAX_PAGES) - 1, 0)
   const rest = await Promise.all(
-    Array.from({ length: extra }, (_, i) => api<PaginatedTransactionsDto>(url(i + 2), { token })),
+    Array.from({ length: extra }, (_, i) => api<PaginatedTransactionsDto>(apiUrl(i + 2), { token })),
   )
+  
   return [first, ...rest].flatMap((p) => p.data)
 }
 
@@ -32,18 +33,24 @@ export const getDashboardFn = createServerFn()
     ])
 
     return buildDashboard(account, transactions, range)
-
   })
 
 export const getTransactionsFn = createServerFn()
   .validator((d: { page: number }) => d)
   .handler(async ({ data }): Promise<TransactionsPage> => {
     const token = await requireAccessToken()
-    const res = await api<PaginatedTransactionsDto>(`/transactions?page=${data.page}`, { token })
+    const { 
+      data: transactions, 
+      page, 
+      totalPages, 
+      total 
+    } = await 
+      api<PaginatedTransactionsDto>(`/transactions?page=${data.page}`, { token })
+
     return {
-      items: res.data.map(toTransaction),
-      page: res.page,
-      totalPages: res.totalPages,
-      total: res.total,
+      items: transactions.map(toTransaction),
+      page: page,
+      totalPages: totalPages,
+      total: total,
     }
   })

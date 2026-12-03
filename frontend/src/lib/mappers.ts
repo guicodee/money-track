@@ -12,6 +12,7 @@ export function toAccount(dto: AccountDto): Account {
 
 export function toTransaction(dto: TransactionDto): Transaction {
   const value = Math.abs(fromCents(toCents(dto.amount)))
+
   return {
     id: String(dto.id),
     title: dto.description,
@@ -27,10 +28,13 @@ function monthKeys() {
   const start = sixMonthsStart()
   let y = Number(start.slice(0, 4))
   let m = Number(start.slice(5, 7))
+
   return Array.from({ length: 6 }, () => {
     const key = `${y}-${String(m).padStart(2, '0')}`
     m += 1
+
     if (m > 12) { m = 1; y += 1 }
+
     return key
   })
 }
@@ -39,6 +43,7 @@ function monthName(key: string) {
   const raw = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
     .format(new Date(`${key}-01T00:00:00Z`))
     .replace('.', '')
+    
   return raw.charAt(0).toUpperCase() + raw.slice(1)
 }
 
@@ -52,12 +57,12 @@ export function buildDashboard(
   const byCategory = new Map<string, number>()
   const byMonth = new Map<string, { income: number; expense: number }>()
 
-  for (const t of txDtos) {
-    if (t.status === 'PENDING' || t.operationType === 'TRANSFER') continue
+  for (const transaction of txDtos) {
+    if (transaction.status === 'PENDING' || transaction.operationType === 'TRANSFER') continue
 
-    const cents = Math.abs(toCents(t.amount))
-    const date = t.occurredAt.slice(0, 10)
-    const isIncome = t.operationType === 'INCOME'
+    const cents = Math.abs(toCents(transaction.amount))
+    const date = transaction.occurredAt.slice(0, 10)
+    const isIncome = transaction.operationType === 'INCOME'
 
     const month = byMonth.get(date.slice(0, 7)) ?? { income: 0, expense: 0 }
     if (isIncome) month.income += cents
@@ -68,7 +73,7 @@ export function buildDashboard(
       if (isIncome) income += cents
       else {
         expense += cents
-        const name = t.category?.description ?? 'Sem categoria'
+        const name = transaction.category?.description ?? 'Sem categoria'
         byCategory.set(name, (byCategory.get(name) ?? 0) + cents)
       }
     }
@@ -77,6 +82,7 @@ export function buildDashboard(
   const sorted = [...byCategory.entries()].sort((a, b) => b[1] - a[1])
   const top = sorted.slice(0, MAX_CATEGORIES)
   const others = sorted.slice(MAX_CATEGORIES).reduce((sum, [, v]) => sum + v, 0)
+
   if (others > 0) top.push(['Outras', others])
 
   return {
@@ -85,6 +91,7 @@ export function buildDashboard(
     expense: fromCents(expense),
     cashflow: monthKeys().map((key) => {
       const m = byMonth.get(key) ?? { income: 0, expense: 0 }
+
       return { month: monthName(key), income: fromCents(m.income), expense: fromCents(m.expense) }
     }),
     categories: top.map(([name, cents], i) => ({

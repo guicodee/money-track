@@ -17,16 +17,16 @@ const cookieBase = () => ({
 
 function expiresAt(jwt: string): number | null {
   try {
-    const { exp } = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString())
-    return typeof exp === 'number' ? exp * 1000 : null
+    const { tokenExpires } = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString())
+    return typeof tokenExpires === 'number' ? tokenExpires * 1000 : null
   } catch {
     return null
   }
 }
 
 export function saveSession(tokens: Tokens) {
-  const exp = expiresAt(tokens.accessToken)
-  const accessMaxAge = exp ? Math.max(Math.floor((exp - Date.now()) / 1000), 1) : undefined
+  const tokenExpires = expiresAt(tokens.accessToken)
+  const accessMaxAge = tokenExpires ? Math.max(Math.floor((tokenExpires - Date.now()) / 1000), 1) : undefined
 
   setCookie(ACCESS, tokens.accessToken, { ...cookieBase(), maxAge: accessMaxAge })
   setCookie(REFRESH, tokens.refreshToken, { ...cookieBase(), maxAge: SEVEN_DAYS })
@@ -38,25 +38,27 @@ export function clearSession() {
 
 export const hasSession = () => Boolean(getCookie(REFRESH))
 
-const inflight = new Map<string, Promise<Tokens>>()
+const pendingRefreshRequests  = new Map<string, Promise<Tokens>>()
 
 function refreshTokens(oldRefreshToken: string) {
-  let promise = inflight.get(oldRefreshToken)
-  if (!promise) {
-    promise = requestTokens('/auth/refresh', { refreshToken: oldRefreshToken })
-    inflight.set(oldRefreshToken, promise)
-    promise.then(
-      () => setTimeout(() => inflight.delete(oldRefreshToken), REUSE_MS),
-      () => inflight.delete(oldRefreshToken),
+  let refreshRequest = pendingRefreshRequests .get(oldRefreshToken)
+
+  if (!refreshRequest) {
+    refreshRequest = requestTokens('/auth/refresh', { refreshToken: oldRefreshToken })
+    pendingRefreshRequests .set(oldRefreshToken, refreshRequest)
+    refreshRequest.then(
+      () => setTimeout(() => pendingRefreshRequests .delete(oldRefreshToken), REUSE_MS),
+      () => pendingRefreshRequests .delete(oldRefreshToken),
     )
   }
-  return promise
+
+  return refreshRequest
 }
 
 export async function requireAccessToken(): Promise<string> {
-  const access = getCookie(ACCESS)
-  const exp = access ? expiresAt(access) : null
-  if (access && exp && exp - Date.now() > SKEW_MS) return access
+  const tokenAccess = getCookie(ACCESS)
+  const tokenExpires = tokenAccess ? expiresAt(tokenAccess) : null
+  if (tokenAccess && tokenExpires && tokenExpires - Date.now() > SKEW_MS) return tokenAccess
 
   const refresh = getCookie(REFRESH)
   if (!refresh) throw redirect({ to: '/login' })
@@ -64,6 +66,7 @@ export async function requireAccessToken(): Promise<string> {
   try {
     const tokens = await refreshTokens(refresh)
     saveSession(tokens)
+
     return tokens.accessToken
   } catch (e) {
     if (e instanceof ApiError && (e.status === 400 || e.status === 401)) {

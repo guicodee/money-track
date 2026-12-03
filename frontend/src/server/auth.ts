@@ -1,7 +1,7 @@
-import { createServerFn } from '@tanstack/react-start'
+import { api, ApiError, requestTokens } from '#/lib/api/server'
 import { loginSchema, registerSchema } from '@/lib/schemas/auth'
 import { clearSession, hasSession, saveSession } from '@/server/session'
-import { api, ApiError, requestTokens } from '#/lib/api/server'
+import { createServerFn } from '@tanstack/react-start'
 
 async function startSession(email: string, password: string) {
   const tokens = await requestTokens('/users/autenticate', { body: { email, password } })
@@ -17,13 +17,24 @@ export const loginFn = createServerFn({ method: 'POST' })
     } catch (e) {
       if (e instanceof ApiError) {
         if (e.status === 400 || e.status === 401) {
-          return { ok: false as const, message: 'E-mail ou senha incorretos.' }
+          return { 
+            ok: false as const, 
+            message: 'E-mail ou senha incorretos.' 
+          }
         }
+
         if (e.status === 429) {
-          return { ok: false as const, message: 'Muitas tentativas. Aguarde um instante e tente de novo.' }
+          return { 
+            ok: false as const, 
+            message: 'Muitas tentativas. Aguarde um instante e tente de novo.' 
+          }
         }
       }
-      return { ok: false as const, message: 'Não foi possível entrar agora. Tente novamente.' }
+
+      return { 
+        ok: false as const, 
+        message: 'Não foi possível entrar agora. Tente novamente.' 
+      }
     }
   })
 
@@ -37,11 +48,29 @@ export const registerFn = createServerFn({ method: 'POST' })
       })
     } catch (e) {
       if (e instanceof ApiError) {
-        if (e.status === 409) return { ok: false as const, message: 'Este e-mail já está cadastrado.' }
-        if (e.status === 400) return { ok: false as const, message: 'Dados inválidos. Confira os campos e tente novamente.' }
-        if (e.status === 429) return { ok: false as const, message: 'Muitas tentativas. Aguarde um instante e tente de novo.' }
+        if (e.status === 409) 
+          return { 
+          ok: false as const, 
+          message: 'Este e-mail já está cadastrado.' 
+        }
+        
+        if (e.status === 400) 
+          return { 
+          ok: false as const, 
+          message: 'Dados inválidos. Confira os campos e tente novamente.' 
+        }
+        
+        if (e.status === 429) 
+          return { 
+          ok: false as const, 
+          message: 'Muitas tentativas. Aguarde um instante e tente de novo.' 
+        }
       }
-      return { ok: false as const, message: 'Não foi possível criar a conta agora. Tente novamente.' }
+
+      return { 
+        ok: false as const,
+        message: 'Não foi possível criar a conta agora. Tente novamente.' 
+      }
     }
 
     try {
